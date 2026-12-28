@@ -8,18 +8,13 @@ function Students() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const fetchStudents = async () => {
-    try {
-      const data = await getStudents();
-      setStudents(data);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
   useEffect(() => {
-    fetchStudents();
+    let active = true;
+    getStudents()
+      .then((data) => { if (active) setStudents(data); })
+      .catch((err) => { if (active) setError(err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this student?")) {
